@@ -77,7 +77,7 @@ class _MainPageState extends State<MainPage>{
  void _open(Chapter c)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>ChapterPage(chapter:c,done:done,wrong:wrong,onRecord:_record)));
  @override Widget build(BuildContext context){
  final pages=[
-  HomeTab(done:done.length,wrong:wrong.length,onTab:(v)=>setState(()=>tab=v),onOpen:_open),
+  HomeTab(done:done.length,wrong:wrong.length,onTab:(v)=>setState(()=>tab=v),onOpen:_open,onRecord:_record),
   ChaptersTab(onOpen:_open),
   const FlashcardsTab(),
   ReviewTab(wrongIds:wrong,onOpenQuestion:(q)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PracticePage(items:[q],onRecord:_record)))),
@@ -92,8 +92,8 @@ class _MainPageState extends State<MainPage>{
 }
 
 class HomeTab extends StatelessWidget{
- final int done,wrong;final ValueChanged<int> onTab;final ValueChanged<Chapter> onOpen;
- const HomeTab({super.key,required this.done,required this.wrong,required this.onTab,required this.onOpen});
+ final int done,wrong;final ValueChanged<int> onTab;final ValueChanged<Chapter> onOpen;final void Function(Question,bool) onRecord;
+ const HomeTab({super.key,required this.done,required this.wrong,required this.onTab,required this.onOpen,required this.onRecord});
  @override Widget build(BuildContext context)=>SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
  const Text('管理学 · 考试通',style:TextStyle(fontSize:22,fontWeight:FontWeight.w800)),
  const SizedBox(height:18),Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF234EA9),Color(0xFF5788E5)]),borderRadius:BorderRadius.circular(22)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -105,7 +105,7 @@ class HomeTab extends StatelessWidget{
  GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,crossAxisSpacing:12,mainAxisSpacing:12,childAspectRatio:1.65,children:[
  _Feature(icon:Icons.menu_book,title:'章节学习',subtitle:'按教材顺序学习',onTap:()=>onTab(1)),
  _Feature(icon:Icons.style,title:'知识背诵',subtitle:'重点概念记忆',onTap:()=>onTab(2)),
- _Feature(icon:Icons.quiz,title:'全部练习',subtitle:'单选、多选、判断、简答',onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PracticePage(items:questions,onRecord:(_q,_c){ })))),
+ _Feature(icon:Icons.quiz,title:'全部练习',subtitle:'单选、多选、判断、简答',onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>PracticePage(items:questions,onRecord:onRecord)))),
  _Feature(icon:Icons.history,title:'错题复习',subtitle:'回顾易错知识点',onTap:()=>onTab(3)),
  ]),
  const SizedBox(height:20),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[const Text('教材章节',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),TextButton(onPressed:()=>onTab(1),child:const Text('全部章节'))]),
